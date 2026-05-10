@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>ARCA - Modular Kitchens</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@200;300;400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Dark theme (default) */
+            --bg: #080808;
+            --surface: #111111;
+            --card: #161616;
+            --text-primary: #F5F0E8;
+            --text-secondary: rgba(245,240,232,0.55);
+            --brass: #C9A84C;
+            --brass-glow: rgba(201,168,76,0.2);
+            --brass-dim: rgba(201,168,76,0.08);
+            --white: #ffffff;
+            
+            /* Light theme colors */
+            --light-bg: #FAFAFA;
+            --light-surface: #F5F5F5;
+            --light-card: #FFFFFF;
+            --light-text-primary: #1A1A1A;
+            --light-text-secondary: rgba(26,26,26,0.8);
+            --light-brass: #B8943F;
+            --light-brass-glow: rgba(184,148,63,0.15);
+            --light-brass-dim: rgba(184,148,63,0.06);
+        }
+
+        [data-theme="light"] {
+            --bg: var(--light-bg);
+            --surface: var(--light-surface);
+            --card: var(--light-card);
+            --text-primary: var(--light-text-primary);
+            --text-secondary: var(--light-text-secondary);
+            --brass: var(--light-brass);
+            --brass-glow: var(--light-brass-glow);
+            --brass-dim: var(--light-brass-dim);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Jost', sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            cursor: none;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: #C9A84C;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            will-change: transform;
+            transform: translate3d(0, 0, 0);
+            mix-blend-mode: difference;
+        }
+
+        .cursor::before {
+            content: '';
+            width: 2px;
+            height: 2px;
+            background: var(--brass);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor.hover {
+            transform: translate(-50%, -50%) scale(2);
+        }
+
+        /* Film Grain Overlay */
+        .film-grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.035;
+            z-index: 1;
+        }
+
+        /* Radial Vignette */
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.5) 100%);
+            z-index: 2;
+            transition: opacity 0.3s ease;
+        }
+
+        [data-theme="light"] .vignette {
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.1) 100%);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--brass);
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 48px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(8,8,8,0.9);
+            backdrop-filter: blur(20px);
+        }
+
+        [data-theme="light"] .navbar.scrolled {
+            background: rgba(250,250,250,0.9);
+        }
+
+        .brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 400;
+            letter-spacing: 0.5em;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-links a {
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--brass);
+        }
+
+        .cta-button {
+            border: 1px solid var(--brass);
+            color: var(--brass);
+            padding: 8px 20px;
+            font-size: 0.68rem;
+            letter-spacing: 0.25em;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .cta-button:hover {
+            background: var(--brass);
+            color: var(--bg);
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--brass);
+            border-radius: 50%;
+            background: var(--card);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--brass);
+            transform: scale(1.1);
+        }
+
+        .theme-toggle:hover .theme-icon {
+            color: var(--bg);
+        }
+
+        .theme-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--brass);
+            transition: color 0.3s ease;
+        }
+
+        .theme-icon.sun {
+            display: none;
+        }
+
+        .theme-icon.moon {
+            display: block;
+        }
+
+        [data-theme="light"] .theme-icon.sun {
+            display: block;
+        }
+
+        [data-theme="light"] .theme-icon.moon {
+            display: none;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .kitchen-silhouette {
+            position: absolute;
+            width: 600px;
+            height: 400px;
+            opacity: 0.15;
+        }
+
+        .hero-text {
+            text-align: center;
+            z-index: 1;
+        }
+
+        .hero-line {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 200;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease;
+        }
+
+        .hero-line:nth-child(1) {
+            font-size: 9vw;
+            color: var(--text-primary);
+            letter-spacing: 0.6em;
+            animation: fadeInUp 0.8s ease 0.3s forwards;
+        }
+
+        .hero-line:nth-child(2) {
+            font-size: 7vw;
+            color: var(--text-secondary);
+            letter-spacing: 0.4em;
+            animation: fadeInUp 0.8s ease 0.6s forwards;
+        }
+
+        .hero-line:nth-child(3) {
+            font-size: 9vw;
+            color: var(--brass);
+            letter-spacing: 0.6em;
+            animation: fadeInUp 0.8s ease 0.9s forwards;
+        }
+
+        .hero-subtitle {
+            font-weight: 200;
+            letter-spacing: 0.3em;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s ease 1.3s forwards;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            text-align: center;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .scroll-indicator.hidden {
+            opacity: 0;
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 40px;
+            background: var(--brass);
+            margin: 10px auto;
+            animation: pulse 2s infinite;
+        }
+
+        .scroll-text {
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            color: var(--text-secondary);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Drawer Section */
+        .drawer-section {
+            height: 400vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        .drawer-container {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 0 48px;
+        }
+
+        .drawer-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .drawer-svg {
+            width: 400px;
+            height: 300px;
+            will-change: transform;
+        }
+
+        .drawer-content {
+            flex: 1;
+            padding-left: 80px;
+        }
+
+        .drawer-label {
+            font-weight: 200;
+            color: var(--brass);
+            letter-spacing: 0.4em;
+            font-size: 0.7rem;
+            margin-bottom: 20px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .drawer-heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: 4.5vw;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .drawer-body {
+            font-weight: 300;
+            line-height: 1.85;
+            color: var(--text-secondary);
+            max-width: 500px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .drawer-feature {
+            position: absolute;
+            background: var(--card);
+            border: 1px solid var(--brass);
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: 200;
+            color: var(--brass);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Material Section */
+        .material-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .material-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 200;
+            font-size: 8vw;
+            color: var(--text-primary);
+            margin-bottom: 40px;
+            transition: opacity 0.8s ease;
+        }
+
+        .countertop {
+            width: 100%;
+            height: 30vh;
+            position: relative;
+            background: #161616;
+            transition: all 0.8s ease;
+        }
+
+        .material-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        .material-layer.active {
+            opacity: 1;
+        }
+
+        .material-marble {
+            background: linear-gradient(135deg, #e8e4df, #d4cfc8, #c8c2ba);
+        }
+
+        .material-quartz {
+            background: linear-gradient(135deg, #1a1a1a, #222, #1a1a1a);
+        }
+
+        .material-granite {
+            background: repeating-radial-gradient(circle at 20% 50%, #2a2a2a 0px, #3a3a3a 2px, #2a2a2a 4px);
+        }
+
+        .material-matte {
+            background: #111111;
+        }
+
+        .material-dots {
+            display: flex;
+            gap: 16px;
+            margin-top: 40px;
+        }
+
+        .material-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1px solid var(--brass);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .material-dot.active {
+            background: var(--brass);
+        }
+
+        .material-spec {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: var(--brass);
+            text-align: center;
+        }
+
+        /* Portfolio Section */
+        .portfolio-section {
+            height: 200vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        .portfolio-container {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            perspective: 1200px;
+        }
+
+        .fridge-panel {
+            width: 40vw;
+            height: 85vh;
+            background: var(--card);
+            border: 1px solid var(--brass);
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s ease;
+        }
+
+        .fridge-door {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--card);
+            border: 1px solid var(--brass);
+            transform-origin: left center;
+            transition: transform 0.8s ease;
+            transform-style: preserve-3d;
+        }
+
+        .fridge-handle {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 120px;
+            background: var(--brass);
+            border-radius: 2px;
+        }
+
+        .fridge-interior {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(232,244,255,0.1), rgba(232,244,255,0.05));
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .fridge-shelf {
+            flex: 1;
+            display: flex;
+            gap: 20px;
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.8s ease;
+        }
+
+        .project-card {
+            flex: 1;
+            background: var(--card);
+            border: 1px solid rgba(201,168,76,0.2);
+            padding: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .project-card:hover {
+            transform: scale(1.02);
+            border-color: var(--brass);
+            background: rgba(201,168,76,0.05);
+        }
+
+        .project-number {
+            font-size: 0.7rem;
+            color: var(--brass);
+            margin-bottom: 8px;
+        }
+
+        .project-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .project-meta {
+            font-size: 0.7rem;
+            color: var(--brass);
+            font-weight: 200;
+        }
+
+        .portfolio-label {
+            font-weight: 200;
+            color: var(--brass);
+            letter-spacing: 0.4em;
+            font-size: 0.7rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .portfolio-heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: 3vw;
+            color: var(--text-primary);
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        /* Timeline Section */
+        .timeline-section {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 80px 48px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .timeline-container {
+            max-width: 1200px;
+            width: 100%;
+            position: relative;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: var(--brass);
+            transform: translateX(-50%);
+        }
+
+        .timeline-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 80px;
+            opacity: 0;
+            transition: all 0.9s cubic-bezier(0.16,1,0.3,1);
+        }
+
+        .timeline-step.visible {
+            opacity: 1;
+        }
+
+        .timeline-step.left {
+            justify-content: flex-start;
+            text-align: right;
+            padding-right: calc(50% + 40px);
+        }
+
+        .timeline-step.right {
+            justify-content: flex-end;
+            padding-left: calc(50% + 40px);
+        }
+
+        .timeline-step.left .timeline-content {
+            transform: translateX(-30px);
+        }
+
+        .timeline-step.right .timeline-content {
+            transform: translateX(30px);
+        }
+
+        .timeline-step.visible .timeline-content {
+            transform: translateX(0);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 8px;
+            background: var(--brass);
+            border-radius: 50%;
+        }
+
+        .timeline-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            color: var(--brass);
+            margin-bottom: 8px;
+        }
+
+        .timeline-title {
+            font-weight: 300;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .timeline-description {
+            font-weight: 200;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .cta-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            opacity: 0;
+            transition: opacity 1.5s ease;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .cta-overlay.active {
+            opacity: 1;
+        }
+
+        .spotlight {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 1.5s ease 0.5s;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        .spotlight.active {
+            opacity: 1;
+        }
+
+        .cta-content {
+            text-align: center;
+            z-index: 7;
+        }
+
+        .cta-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 200;
+            font-size: 8vw;
+            letter-spacing: 0.6em;
+            color: var(--text-primary);
+            text-shadow: 0 0 60px rgba(201,168,76,0.3);
+            margin-bottom: 30px;
+        }
+
+        .cta-heading {
+            font-weight: 200;
+            font-size: 1rem;
+            letter-spacing: 0.3em;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+
+        .cta-button-main {
+            border: 1.5px solid var(--brass);
+            color: var(--brass);
+            background: transparent;
+            padding: 18px 52px;
+            letter-spacing: 0.4em;
+            font-size: 0.75rem;
+            font-weight: 300;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .cta-button-main:hover {
+            background: var(--brass);
+            color: var(--bg);
+            box-shadow: 0 0 48px rgba(201,168,76,0.3);
+        }
+
+        .cta-phone {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Section reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.9s cubic-bezier(0.16,1,0.3,1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Canvas Scroll Sections */
+        .canvas-section {
+            position: relative;
+            z-index: 10;
+        }
+
+        .canvas-container {
+            position: sticky;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            max-width: 100vw;
+            max-height: 100vh;
+            overflow: hidden;
+        }
+
+        .scroll-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            will-change: transform;
+            transform: translateZ(0);
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+            image-rendering: pixelated;
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .canvas-vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(8,8,8,0.55) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .overlay-text {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(3rem, 8vw, 7rem);
+            color: #FFFFFF;
+            letter-spacing: 0.5em;
+            text-shadow: 
+                0 0 80px rgba(0,0,0,0.9),
+                0 0 40px rgba(0,0,0,0.7),
+                0 0 20px rgba(201,168,76,0.4),
+                0 2px 4px rgba(0,0,0,0.8);
+            transition: opacity 0.4s ease;
+            z-index: 3;
+        }
+
+        .overlay-sub {
+            font-family: 'Jost', sans-serif;
+            font-weight: 200;
+            font-size: 0.75rem;
+            letter-spacing: 0.55em;
+            color: #F5F0E8;
+            text-shadow: 
+                0 0 20px rgba(0,0,0,0.8),
+                0 0 10px rgba(201,168,76,0.3),
+                0 1px 2px rgba(0,0,0,0.9);
+            margin-top: 12px;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #080808;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease;
+            text-align: center;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 200;
+            font-size: 4rem;
+            letter-spacing: 1em;
+            color: #F5F0E8;
+            text-shadow: 0 0 80px rgba(201,168,76,0.2);
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        .loading-divider {
+            width: 120px;
+            height: 1px;
+            background: rgba(201,168,76,0.3);
+            margin: 28px auto;
+        }
+
+        .loading-phrases {
+            font-family: 'Jost', sans-serif;
+            font-weight: 200;
+            font-size: 0.72rem;
+            letter-spacing: 0.5em;
+            color: rgba(201,168,76,0.85);
+            text-transform: uppercase;
+            height: 24px;
+            transition: opacity 0.4s ease;
+        }
+
+        .loading-percentage {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(3.5rem, 8vw, 5.5rem);
+            letter-spacing: 0.2em;
+            color: #C9A84C;
+            margin-bottom: 20px;
+            transition: transform 0.15s ease;
+        }
+
+        .loading-progress-bar {
+            width: 320px;
+            height: 2px;
+            background: rgba(201,168,76,0.12);
+            border-radius: 1px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loading-progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, rgba(201,168,76,0.6), #C9A84C);
+            width: 0%;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+
+        .loading-progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            animation: shimmer 2s infinite linear;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .loading-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .loading-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 200;
+            font-style: italic;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: rgba(201,168,76,0.7);
+            text-align: center;
+            margin: 20px 0;
+            max-width: 320px;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .loading-scroll-indicator {
+            position: absolute;
+            bottom: 8vh;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            text-align: center;
+        }
+
+        .loading-scroll-indicator.visible {
+            opacity: 1;
+        }
+
+        .loading-scroll-text {
+            font-family: 'Jost', sans-serif;
+            font-weight: 200;
+            font-size: 0.65rem;
+            letter-spacing: 0.4em;
+            color: rgba(201,168,76,0.7);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .loading-scroll-arrow {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            color: #C9A84C;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-8px); }
+            60% { transform: translateY(-4px); }
+        }
+
+        .loading-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 400px;
+            background: radial-gradient(ellipse, rgba(201,168,76,0.04) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Custom Drawer Overlays */
+        .drawer-overlay-a,
+        .drawer-overlay-b,
+        .drawer-overlay-c {
+            position: absolute;
+            left: 8vw;
+            bottom: 12vh;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .drawer-label {
+            font-family: 'Jost', sans-serif;
+            font-weight: 200;
+            font-size: 0.65rem;
+            letter-spacing: 0.45em;
+            color: #C9A84C;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .drawer-heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(2.2rem, 4vw, 3.8rem);
+            color: #F5F0E8;
+            line-height: 1.15;
+            margin-bottom: 16px;
+            text-shadow: 0 2px 24px rgba(0,0,0,0.9);
+        }
+
+        .drawer-body {
+            font-family: 'Jost', sans-serif;
+            font-weight: 200;
+            font-size: 0.85rem;
+            color: rgba(245,240,232,0.6);
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .drawer-pills {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .drawer-pill {
+            border: 1px solid rgba(201,168,76,0.4);
+            padding: 5px 14px;
+            font-size: 0.62rem;
+            letter-spacing: 0.3em;
+            font-family: 'Jost', sans-serif;
+            font-weight: 300;
+            color: rgba(245,240,232,0.7);
+            background: rgba(201,168,76,0.06);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            padding: 80px 0;
+            background: #0d0d0d;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .stats-container::before,
+        .stats-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            height: 1px;
+            width: 100%;
+            background: rgba(201,168,76,0.15);
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .stat-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 200;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            color: #C9A84C;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-family: 'Jost', sans-serif;
+            font-weight: 200;
+            font-size: 0.7rem;
+            letter-spacing: 0.4em;
+            color: rgba(245,240,232,0.5);
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+
+        .stat-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 80%;
+            width: 1px;
+            background: rgba(201,168,76,0.15);
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 16px 24px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            /* Loading Screen Mobile */
+            .loading-brand {
+                font-size: 2.5rem;
+                letter-spacing: 0.6em;
+            }
+
+            .loading-phrases {
+                font-size: 0.58rem;
+                letter-spacing: 0.4em;
+            }
+
+            .loading-percentage {
+                font-size: clamp(2.5rem, 6vw, 3.5rem);
+            }
+
+            .loading-progress-bar {
+                width: 240px;
+            }
+
+            .loading-scroll-text {
+                font-size: 0.55rem;
+                letter-spacing: 0.3em;
+            }
+
+            /* Canvas Sections Mobile */
+            .canvas-container {
+                width: 100vw;
+                height: 100vh;
+                max-width: 100vw;
+                max-height: 100vh;
+                overflow: hidden;
+            }
+
+            .scroll-canvas {
+                width: 100%;
+                height: 100%;
+                display: block;
+                position: absolute;
+                top: 0;
+                left: 0;
+            }
+
+            .overlay-text {
+                font-size: clamp(2rem, 7vw, 4rem);
+                letter-spacing: 0.3em;
+                padding: 0 20px;
+            }
+
+            .overlay-sub {
+                font-size: 0.65rem;
+                letter-spacing: 0.4em;
+                padding: 0 20px;
+            }
+
+            /* Drawer Overlays Mobile */
+            .drawer-overlay-a,
+            .drawer-overlay-b,
+            .drawer-overlay-c {
+                left: 5vw;
+                bottom: 8vh;
+                width: clamp(200px, 35vw, 280px);
+            }
+
+            .drawer-label {
+                font-size: 0.55rem;
+                letter-spacing: 0.4em;
+            }
+
+            .drawer-heading {
+                font-size: clamp(1.6rem, 3.5vw, 2.8rem);
+                line-height: 1.1;
+            }
+
+            .drawer-body {
+                font-size: 0.75rem;
+                line-height: 1.6;
+            }
+
+            .drawer-pill {
+                font-size: 0.5rem;
+                padding: 4px 10px;
+                letter-spacing: 0.25em;
+            }
+
+            /* Stats Section Mobile */
+            .stats-container {
+                flex-direction: column;
+                gap: 30px;
+                padding: 0 20px;
+            }
+
+            .stat-item {
+                text-align: center;
+                padding: 0;
+            }
+
+            .stat-item:not(:last-child)::after {
+                display: none;
+            }
+
+            .stat-number {
+                font-size: clamp(2rem, 6vw, 3rem);
+            }
+
+            .stat-label {
+                font-size: 0.65rem;
+            }
+
+            /* Timeline Mobile */
+            .timeline-step.left,
+            .timeline-step.right {
+                padding-left: 24px;
+                padding-right: 24px;
+                text-align: left;
+            }
+
+            .timeline-line {
+                left: 20px;
+            }
+
+            .timeline-dot {
+                left: 20px;
+            }
+
+            /* CTA Button Mobile */
+            .cta-button {
+                padding: 16px 40px;
+                font-size: 0.65rem;
+                letter-spacing: 0.35em;
+            }
+        }
+
+        /* Extra small mobile */
+        @media (max-width: 480px) {
+            .loading-brand {
+                font-size: 2rem;
+                letter-spacing: 0.5em;
+            }
+
+            .overlay-text {
+                font-size: clamp(1.8rem, 8vw, 3.5rem);
+                letter-spacing: 0.25em;
+            }
+
+            .drawer-heading {
+                font-size: clamp(1.4rem, 4vw, 2.4rem);
+            }
+
+            .drawer-body {
+                font-size: 0.7rem;
+            }
+
+            .drawer-pill {
+                font-size: 0.45rem;
+                padding: 3px 8px;
+            }
+        }
+
+        /* Mobile touch optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .scroll-canvas {
+                touch-action: pan-y;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .loading-scroll-indicator {
+                animation: none;
+            }
+
+            .loading-scroll-arrow {
+                animation: bounce-mobile 2s infinite;
+            }
+
+            @keyframes bounce-mobile {
+                0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+                40% { transform: translateY(-6px); }
+                60% { transform: translateY(-3px); }
+            }
+        }
+
+        /* Reduce motion for accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            .loading-brand,
+            .loading-progress-fill::after,
+            .loading-scroll-arrow {
+                animation: none;
+            }
+
+            .loading-screen,
+            .overlay-text,
+            .loading-scroll-indicator {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-glow"></div>
+        <div class="loading-content">
+            <div class="loading-brand">ARCA</div>
+            <div class="loading-divider"></div>
+            <div class="loading-phrases" id="loadingPhrases">Crafting your experience...</div>
+            <div class="loading-percentage" id="loadingPercentage">0%</div>
+            <div class="loading-progress-bar">
+                <div class="loading-progress-fill" id="loadingBar"></div>
+            </div>
+            <div class="loading-quote" id="loadingQuote">Design is not just what it looks like, but how it works.</div>
+            <div class="loading-scroll-indicator" id="loadingScrollIndicator">
+                <div class="loading-scroll-text">SCROLL TO EXPLORE</div>
+                <div class="loading-scroll-arrow">↓</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+
+    <!-- Film Grain Overlay -->
+    <svg class="film-grain">
+        <filter id="noise">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#noise)" />
+    </svg>
+
+    <!-- Radial Vignette -->
+    <div class="vignette"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="brand">ARCA</div>
+        <div class="nav-links">
+            <a href="#kitchen-reveal">KITCHENS</a>
+            <a href="#process">PROCESS</a>
+            <a href="#fridge-reveal">PORTFOLIO</a>
+            <a href="#contact">CONTACT</a>
+        </div>
+        <div class="nav-actions">
+            <a href="#contact" class="cta-button">GET A QUOTE</a>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                <svg class="theme-icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5"/>
+                    <line x1="12" y1="1" x2="12" y2="3"/>
+                    <line x1="12" y1="21" x2="12" y2="23"/>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                    <line x1="1" y1="12" x2="3" y2="12"/>
+                    <line x1="21" y1="12" x2="23" y2="12"/>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+                <svg class="theme-icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- CANVAS 1 - Kitchen Reveal Section -->
+    <section class="canvas-section" id="kitchen-reveal" style="height: 500vh;">
+        <div class="canvas-container">
+            <canvas class="scroll-canvas" id="kitchenCanvas"></canvas>
+            <div class="canvas-vignette"></div>
+            <div class="canvas-overlay" id="kitchenOverlay"></div>
+        </div>
+    </section>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <svg class="kitchen-silhouette" viewBox="0 0 600 400">
+            <!-- Base cabinets left -->
+            <rect x="50" y="250" width="120" height="120" fill="none" stroke="currentColor" stroke-width="1"/>
+            <!-- Base cabinets right -->
+            <rect x="430" y="250" width="120" height="120" fill="none" stroke="currentColor" stroke-width="1"/>
+            <!-- Island counter center -->
+            <rect x="200" y="280" width="200" height="90" fill="none" stroke="currentColor" stroke-width="1"/>
+            <!-- Pendant lights above island -->
+            <line x1="250" y1="0" x2="250" y2="100" stroke="currentColor" stroke-width="1"/>
+            <line x1="350" y1="0" x2="350" y2="100" stroke="currentColor" stroke-width="1"/>
+            <circle cx="250" cy="100" r="8" fill="none" stroke="currentColor" stroke-width="1"/>
+            <circle cx="350" cy="100" r="8" fill="none" stroke="currentColor" stroke-width="1"/>
+            <!-- Fridge outline right side -->
+            <rect x="430" y="50" width="120" height="180" fill="none" stroke="currentColor" stroke-width="1"/>
+        </svg>
+        <div class="hero-text">
+            <div class="hero-line">FORM</div>
+            <div class="hero-line">MEETS</div>
+            <div class="hero-line">FUNCTION</div>
+            <div class="hero-subtitle">Modular Kitchens. Designed to Last.</div>
+        </div>
+        <div class="scroll-indicator" id="scrollIndicator">
+            <div class="scroll-text">SCROLL TO ENTER</div>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- CANVAS 2 - Drawer Reveal Section -->
+    <section class="canvas-section" id="drawer-reveal" style="height: 400vh;">
+        <div class="canvas-container">
+            <canvas class="scroll-canvas" id="drawerCanvas"></canvas>
+            <div class="canvas-vignette"></div>
+            <div class="canvas-overlay" id="drawerOverlay"></div>
+        </div>
+        
+        <!-- Custom Drawer Overlays -->
+        <div class="drawer-overlay-a" data-scroll-start="0" data-scroll-end="0.32">
+            <div class="drawer-label">01 — CRAFTSMANSHIP</div>
+            <div class="drawer-heading">Built to last<br>a lifetime.</div>
+            <div class="drawer-body">German soft-close runners. 45kg load capacity.<br>Silent. Precise. Permanent.</div>
+            <div class="drawer-pills">
+                <span class="drawer-pill">Blum Runners</span>
+                <span class="drawer-pill">Hettich Hinges</span>
+                <span class="drawer-pill">10-Year Warranty</span>
+            </div>
+        </div>
+        
+        <div class="drawer-overlay-b" data-scroll-start="0.33" data-scroll-end="0.62">
+            <div class="drawer-label">02 — MATERIALS</div>
+            <div class="drawer-heading">Obsidian.<br>Brass.<br>Carrara Marble.</div>
+            <div class="drawer-body">Every surface chosen for beauty and longevity.<br>Finishes that age into character.</div>
+            <div class="drawer-pills">
+                <span class="drawer-pill">40+ Finishes</span>
+                <span class="drawer-pill">Carrara Marble</span>
+                <span class="drawer-pill">Brushed Brass</span>
+            </div>
+        </div>
+        
+        <div class="drawer-overlay-c" data-scroll-start="0.63" data-scroll-end="0.95">
+            <div class="drawer-label">03 — THE PROCESS</div>
+            <div class="drawer-heading">From sketch<br>to kitchen<br>in 45 days.</div>
+            <div class="drawer-body">Design consultation. 3D walkthrough.<br>Factory precision. White-glove install.</div>
+            <div class="drawer-pills">
+                <span class="drawer-pill">3D Walkthrough</span>
+                <span class="drawer-pill">45-Day Delivery</span>
+                <span class="drawer-pill">Lifetime Support</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Material Section -->
+    <section class="material-section reveal">
+        <div class="material-name" id="materialName">MARBLE</div>
+        <div class="countertop">
+            <div class="material-layer material-marble active" data-material="marble"></div>
+            <div class="material-layer material-quartz" data-material="quartz"></div>
+            <div class="material-layer material-granite" data-material="granite"></div>
+            <div class="material-layer material-matte" data-material="matte"></div>
+        </div>
+        <div class="material-dots">
+            <div class="material-dot active" data-material="marble"></div>
+            <div class="material-dot" data-material="quartz"></div>
+            <div class="material-dot" data-material="granite"></div>
+            <div class="material-dot" data-material="matte"></div>
+        </div>
+        <div class="material-spec">Available in 40+ surface finishes. Sample delivery in 48 hours.</div>
+    </section>
+
+    <!-- CANVAS 3 - Fridge Reveal Section -->
+    <section class="canvas-section" id="fridge-reveal" style="height: 400vh;">
+        <div class="canvas-container">
+            <canvas class="scroll-canvas" id="fridgeCanvas"></canvas>
+            <div class="canvas-vignette"></div>
+            <div class="canvas-overlay" id="fridgeOverlay"></div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-number">12+</div>
+                <div class="stat-label">Kitchens Delivered</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">45</div>
+                <div class="stat-label">Days Average Install</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Client Satisfaction</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">8 yrs</div>
+                <div class="stat-label">Of Design Excellence</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="timeline-section reveal" id="process">
+        <div class="timeline-container">
+            <div class="timeline-line"></div>
+            <div class="timeline-step left">
+                <div class="timeline-content">
+                    <div class="timeline-number">01</div>
+                    <div class="timeline-title">DESIGN CONSULTATION</div>
+                    <div class="timeline-description">We begin with understanding your lifestyle, cooking habits, and aesthetic preferences to create a personalized kitchen design.</div>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            <div class="timeline-step right">
+                <div class="timeline-content">
+                    <div class="timeline-number">02</div>
+                    <div class="timeline-title">3D KITCHEN WALKTHROUGH</div>
+                    <div class="timeline-description">Experience your future kitchen in immersive 3D. Make adjustments before we move to production.</div>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            <div class="timeline-step left">
+                <div class="timeline-content">
+                    <div class="timeline-number">03</div>
+                    <div class="timeline-title">FACTORY PRODUCTION</div>
+                    <div class="timeline-description">Precision manufacturing in our state-of-the-art facility. Quality control at every step.</div>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            <div class="timeline-step right">
+                <div class="timeline-content">
+                    <div class="timeline-number">04</div>
+                    <div class="timeline-title">WHITE-GLOVE INSTALLATION</div>
+                    <div class="timeline-description">Professional installation with meticulous attention to detail. We handle everything from start to finish.</div>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section" id="contact">
+        <div class="cta-overlay" id="ctaOverlay"></div>
+        <div class="spotlight" id="spotlight"></div>
+        <div class="cta-content">
+            <div class="cta-brand">ARCA</div>
+            <div class="cta-heading">Design Your Dream Kitchen</div>
+            <a href="#" class="cta-button-main">BEGIN YOUR DESIGN</a>
+            <div class="cta-phone">or call us: +91 98XXX XXXXX</div>
+        </div>
+    </section>
+
+    <script>
+        // Canvas Animation Engine
+        class CanvasScrollAnimation {
+            constructor(config) {
+                this.sectionId = config.sectionId;
+                this.canvasId = config.canvasId;
+                this.folder = config.folder;
+                this.total = config.total;
+                this.scrollHeight = config.scrollHeight;
+                this.reverse = config.reverse;
+                this.startFrame = config.startFrame || 0;
+                this.lerpFactor = config.lerpFactor || 0.12; // Custom smoothness per animation
+                this.overlays = config.overlays || [];
+                
+                this.canvas = document.getElementById(this.canvasId);
+                this.section = document.getElementById(this.sectionId);
+                this.ctx = this.canvas.getContext('2d');
+                this.overlayContainer = document.getElementById(this.overlays[0]?.overlayId);
+                
+                this.frames = [];
+                this.currentFrame = this.startFrame;
+                this.targetFrame = this.startFrame;
+                this.scrollPct = 0;
+                this.isLoading = true;
+                this.overlayElements = [];
+                
+                this.init();
+            }
+            
+            async init() {
+                this.setupCanvas();
+                await this.loadFrames();
+                this.createOverlays();
+                this.setupScrollListener();
+                this.animate();
+            }
+            
+            setupCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2); // Cap at 2x for performance
+                this.canvas.width = window.innerWidth * dpr;
+                this.canvas.height = window.innerHeight * dpr;
+                this.canvas.style.width = window.innerWidth + 'px';
+                this.canvas.style.height = window.innerHeight + 'px';
+                this.ctx.scale(dpr, dpr);
+                
+                // Improve image quality
+                this.ctx.imageSmoothingEnabled = true;
+                this.ctx.imageSmoothingQuality = 'high';
+            }
+            
+            async loadFrames() {
+                this.loadAllFrames();
+            }
+            
+            async loadAllFrames() {
+                const loadPromises = [];
+                for (let i = 1; i <= this.total; i++) {
+                    const frameNum = i.toString().padStart(3, '0');
+                    const imagePath = `${this.folder}ezgif-frame-${frameNum}.png`;
+                    
+                    const promise = new Promise((resolve) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            // Pre-decode frame using createImageBitmap for better performance
+                            createImageBitmap(img, {
+                                premultiplyAlpha: 'premultiply',
+                                colorSpaceConversion: 'none'
+                            }).then(bitmap => {
+                                this.frames[i - 1] = bitmap;
+                                resolve();
+                            }).catch(() => {
+                                // Fallback to regular image if createImageBitmap fails
+                                this.frames[i - 1] = img;
+                                resolve();
+                            });
+                        };
+                        img.onerror = () => {
+                            this.frames[i - 1] = img; // Use original even if error
+                            resolve();
+                        };
+                        img.src = imagePath;
+                    });
+                    
+                    loadPromises.push(promise);
+                }
+                
+                await Promise.all(loadPromises);
+                this.isLoading = false;
+                canvasLoadingManager.frameLoaded(this.total);
+            }
+            
+            simpleCrop(img) {
+                try {
+                    // Create a temporary canvas for cropping
+                    const cropCanvas = document.createElement('canvas');
+                    const cropCtx = cropCanvas.getContext('2d');
+                    
+                    // Small crop from bottom-right corner where watermark usually is
+                    const cropAmount = 30; // 30 pixels from edges
+                    const cropX = 0;
+                    const cropY = 0;
+                    const cropWidth = img.width - cropAmount;
+                    const cropHeight = img.height - cropAmount;
+                    
+                    cropCanvas.width = cropWidth;
+                    cropCanvas.height = cropHeight;
+                    
+                    // Draw cropped image
+                    cropCtx.drawImage(img, cropX, cropY, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
+                    
+                    // Convert back to Image
+                    const croppedImg = new Image();
+                    croppedImg.src = cropCanvas.toDataURL('image/png', 0.95);
+                    return croppedImg;
+                } catch (err) {
+                    return img; // Fall back to original if anything fails
+                }
+            }
+            
+            createOverlays() {
+                this.overlays.forEach(overlay => {
+                    const div = document.createElement('div');
+                    div.className = 'overlay-text';
+                    div.style.top = overlay.top;
+                    div.innerHTML = `
+                        <div>${overlay.text}</div>
+                        <div class="overlay-sub">${overlay.sub}</div>
+                    `;
+                    this.overlayContainer.appendChild(div);
+                    this.overlayElements.push({
+                        element: div,
+                        start: overlay.start,
+                        end: overlay.end
+                    });
+                });
+            }
+            
+            setupScrollListener() {
+                const updateScroll = () => {
+                    const rect = this.section.getBoundingClientRect();
+                    const sectionHeight = window.innerHeight;
+                    
+                    // Parse scrollHeight from vh units to pixels
+                    let totalScrollHeight;
+                    if (this.scrollHeight.includes('vh')) {
+                        const vhValue = parseFloat(this.scrollHeight);
+                        totalScrollHeight = (vhValue / 100) * window.innerHeight;
+                    } else {
+                        totalScrollHeight = parseFloat(this.scrollHeight);
+                    }
+                    
+                    // Calculate scroll progress more accurately
+                    if (rect.top <= 0 && rect.bottom >= 0) {
+                        const scrolledIntoView = -rect.top;
+                        const maxScroll = totalScrollHeight - sectionHeight;
+                        this.scrollPct = Math.min(Math.max(scrolledIntoView / maxScroll, 0), 1);
+                    }
+                };
+                
+                window.addEventListener('scroll', updateScroll, { passive: true });
+                updateScroll(); // Call once initially
+            }
+            
+            animate() {
+                // Calculate target frame based on scroll
+                if (this.reverse) {
+                    this.targetFrame = Math.round((1 - this.scrollPct) * (this.total - 1));
+                } else {
+                    this.targetFrame = Math.round(this.scrollPct * (this.total - 1));
+                }
+                
+                // Use custom lerp factor for ultra-smooth animation
+                this.currentFrame += (this.targetFrame - this.currentFrame) * this.lerpFactor;
+                
+                // Only redraw when frame actually changes
+                const roundedFrame = Math.round(this.currentFrame);
+                if (roundedFrame !== this.lastDrawnFrame && !this.isLoading && this.frames[roundedFrame]) {
+                    this.drawFrame(roundedFrame);
+                    this.lastDrawnFrame = roundedFrame;
+                }
+                
+                // Update overlay opacity
+                this.updateOverlays();
+                
+                requestAnimationFrame(() => this.animate());
+            }
+            
+            drawFrame(frameIndex) {
+                const frame = this.frames[frameIndex];
+                if (!frame) return;
+                
+                // Clear canvas with black background
+                this.ctx.fillStyle = '#080808';
+                this.ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+                
+                // Apply filters for better appearance
+                this.ctx.filter = 'brightness(1.15) contrast(1.1) saturate(1.05)';
+                
+                // Calculate cover-fit dimensions to fill canvas completely
+                const imgRatio = frame.width / frame.height;
+                const canvasRatio = window.innerWidth / window.innerHeight;
+                
+                let drawWidth, drawHeight, drawX, drawY;
+                
+                if (imgRatio > canvasRatio) {
+                    drawHeight = window.innerHeight;
+                    drawWidth = drawHeight * imgRatio;
+                    drawX = (window.innerWidth - drawWidth) / 2;
+                    drawY = 0;
+                } else {
+                    drawWidth = window.innerWidth;
+                    drawHeight = drawWidth / imgRatio;
+                    drawX = 0;
+                    drawY = (window.innerHeight - drawHeight) / 2;
+                }
+                
+                this.ctx.drawImage(frame, drawX, drawY, drawWidth, drawHeight);
+                this.ctx.filter = 'none';
+            }
+            
+            updateOverlays() {
+                this.overlayElements.forEach(overlay => {
+                    const { element, start, end } = overlay;
+                    const edgeFade = 0.05;
+                    
+                    let opacity = 0;
+                    if (this.scrollPct >= start && this.scrollPct <= end) {
+                        const progress = (this.scrollPct - start) / (end - start);
+                        opacity = 1;
+                        
+                        // Edge fade
+                        if (progress < edgeFade) {
+                            opacity = progress / edgeFade;
+                        } else if (progress > 1 - edgeFade) {
+                            opacity = (1 - progress) / edgeFade;
+                        }
+                    }
+                    
+                    element.style.opacity = opacity;
+                });
+            }
+        }
+        
+        // Loading Manager
+        const canvasLoadingManager = {
+            totalFrames: 720, // 240 * 3
+            loadedFrames: 0,
+            animations: [],
+            phrases: [
+                "Crafting your experience...",
+                "Designing perfection...",
+                "Building your vision...",
+                "Almost there..."
+            ],
+            currentPhraseIndex: 0,
+            
+            quotes: [
+                "Design is not just what it looks like, but how it works.",
+                "The details are not the details, they are the design.",
+                "Every kitchen tells a story.",
+                "Luxury is in the execution of the ordinary.",
+                "Perfection is achieved not when there is nothing more to add, but when there is nothing left to take away."
+            ],
+            currentQuoteIndex: 0,
+            
+            register(animation) {
+                this.animations.push(animation);
+            },
+            
+            frameLoaded(count) {
+                this.loadedFrames += count;
+                console.log(`Frames loaded: ${this.loadedFrames}/${this.totalFrames}`);
+                this.updateLoadingUI();
+                
+                if (this.loadedFrames >= this.totalFrames) {
+                    console.log('All frames loaded, showing scroll indicator');
+                    const pctElement = document.getElementById('loadingPercentage');
+                    const scrollIndicator = document.getElementById('loadingScrollIndicator');
+                    const loaderElement = document.getElementById('loadingScreen');
+                    
+                    // Step 1: Hide percentage immediately
+                    pctElement.style.opacity = '0';
+                    
+                    // Step 2: Show scroll indicator after 300ms
+                    setTimeout(() => {
+                        scrollIndicator.classList.add('visible');
+                        
+                        // Step 3: Hide loader after 3 seconds (gives user time to see indicator)
+                        setTimeout(() => {
+                            loaderElement.classList.add('hidden');
+                        }, 3000);
+                    }, 300);
+                }
+            },
+            
+            updateLoadingUI() {
+                const progress = (this.loadedFrames / this.totalFrames) * 100;
+                const percentageEl = document.getElementById('loadingPercentage');
+                const newPercentage = Math.round(progress) + '%';
+                
+                document.getElementById('loadingBar').style.width = progress + '%';
+                
+                // Animate percentage change
+                if (percentageEl.textContent !== newPercentage) {
+                    percentageEl.style.transform = 'scale(1.04)';
+                    percentageEl.textContent = newPercentage;
+                    setTimeout(() => {
+                        percentageEl.style.transform = 'scale(1)';
+                    }, 150);
+                }
+                
+                // Update phrase based on progress
+                const phraseIndex = Math.floor((progress / 100) * this.phrases.length);
+                if (phraseIndex !== this.currentPhraseIndex) {
+                    this.currentPhraseIndex = phraseIndex;
+                    const phrasesEl = document.getElementById('loadingPhrases');
+                    phrasesEl.style.opacity = '0';
+                    setTimeout(() => {
+                        phrasesEl.textContent = this.phrases[phraseIndex];
+                        phrasesEl.style.opacity = '1';
+                    }, 200);
+                }
+
+                // Update loading quote based on progress - show throughout loading
+                const quoteIndex = Math.floor((progress / 100) * this.quotes.length);
+                const quoteEl = document.getElementById('loadingQuote');
+                if (quoteEl) {
+                    quoteEl.textContent = this.quotes[quoteIndex];
+                    quoteEl.style.opacity = '1';
+                    this.currentQuoteIndex = quoteIndex;
+                }
+            }
+        };
+        
+        window.canvasLoadingManager = canvasLoadingManager;
+        
+        // Initialize Canvas Animations
+        document.addEventListener('DOMContentLoaded', () => {
+            // CANVAS 1 CONFIG - Ultra Smooth
+            const kitchenAnimation = new CanvasScrollAnimation({
+                sectionId: 'kitchen-reveal',
+                canvasId: 'kitchenCanvas',
+                folder: 'kitchen-frames/',
+                total: 240,
+                scrollHeight: '500vh',
+                reverse: true,
+                startFrame: 239, // Start with assembled state
+                lerpFactor: 0.06, // Extra smooth for kitchen
+                overlays: [
+                    { text: 'ARCA', sub: 'INTERIOR DESIGN', top: '42%', start: 0, end: 0.2, overlayId: 'kitchenOverlay' },
+                    { text: 'Craftsmanship', sub: 'Every detail matters', top: '40%', start: 0.22, end: 0.44, overlayId: 'kitchenOverlay' },
+                    { text: 'Materials', sub: 'Curated for excellence', top: '40%', start: 0.46, end: 0.68, overlayId: 'kitchenOverlay' },
+                    { text: 'Your Space', sub: 'Designed for living', top: '40%', start: 0.70, end: 0.92, overlayId: 'kitchenOverlay' }
+                ]
+            });
+            
+            // CANVAS 2 CONFIG - Ultra Smooth
+            const drawerAnimation = new CanvasScrollAnimation({
+                sectionId: 'drawer-reveal',
+                canvasId: 'drawerCanvas',
+                folder: 'drawer-frames/',
+                total: 240,
+                scrollHeight: '400vh',
+                reverse: false,
+                lerpFactor: 0.05, // Ultra-smooth for drawer
+                overlays: [
+                    { text: 'Details', sub: 'Precision in every element', top: '75%', start: 0, end: 0.28, overlayId: 'drawerOverlay' },
+                    { text: 'Hardware', sub: 'Premium imported fittings', top: '75%', start: 0.32, end: 0.58, overlayId: 'drawerOverlay' },
+                    { text: 'Function', sub: 'Beauty meets utility', top: '75%', start: 0.62, end: 0.88, overlayId: 'drawerOverlay' }
+                ]
+            });
+            
+            // CANVAS 3 CONFIG
+            const fridgeAnimation = new CanvasScrollAnimation({
+                sectionId: 'fridge-reveal',
+                canvasId: 'fridgeCanvas',
+                folder: 'fridge-frames/',
+                total: 240,
+                scrollHeight: '400vh',
+                reverse: false,
+                overlays: [
+                    { text: 'Portfolio', sub: 'INTERIORS COMPLETED', top: '15%', start: 0, end: 0.35, overlayId: 'fridgeOverlay' },
+                    { text: 'Our Work', sub: 'RESIDENTIAL & COMMERCIAL', top: '15%', start: 0.38, end: 0.65, overlayId: 'fridgeOverlay' },
+                    { text: 'Your Project', sub: 'LET US CREATE TOGETHER', top: '15%', start: 0.68, end: 0.95, overlayId: 'fridgeOverlay' }
+                ]
+            });
+            
+            canvasLoadingManager.register(kitchenAnimation);
+            canvasLoadingManager.register(drawerAnimation);
+            canvasLoadingManager.register(fridgeAnimation);
+            
+            // Theme Toggle Functionality
+            const themeToggle = document.getElementById('themeToggle');
+            const html = document.documentElement;
+            
+            // Check for saved theme preference or default to dark mode
+            const currentTheme = localStorage.getItem('theme') || 'dark';
+            html.setAttribute('data-theme', currentTheme);
+            
+            themeToggle.addEventListener('click', () => {
+                const theme = html.getAttribute('data-theme');
+                const newTheme = theme === 'dark' ? 'light' : 'dark';
+                
+                html.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            });
+            
+            // Custom cursor - optimized for performance
+            const cursor = document.querySelector('.cursor');
+            let mouseX = 0, mouseY = 0;
+            let cursorX = 0, cursorY = 0;
+            let isMouseMoving = false;
+            let mouseTimeout;
+
+            // Initialize cursor opacity
+            cursor.style.opacity = '0';
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                
+                // Show cursor on first movement
+                if (!isMouseMoving) {
+                    cursor.style.opacity = '1';
+                    isMouseMoving = true;
+                }
+                
+                // Clear existing timeout
+                clearTimeout(mouseTimeout);
+                
+                // Hide cursor after 2 seconds of inactivity
+                mouseTimeout = setTimeout(() => {
+                    cursor.style.opacity = '0';
+                    isMouseMoving = false;
+                }, 2000);
+            });
+
+            function animateCursor() {
+                // Higher lerp factor for reduced latency (0.3 instead of 0.1)
+                cursorX += (mouseX - cursorX) * 0.3;
+                cursorY += (mouseY - cursorY) * 0.3;
+                
+                // Use transform3d for GPU acceleration
+                cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`;
+                
+                requestAnimationFrame(animateCursor);
+            }
+            animateCursor();
+
+            // Add hover effect to interactive elements
+            const interactiveElements = document.querySelectorAll('a, button, .material-dot');
+            interactiveElements.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+            });
+
+            // Navbar scroll effect
+            const navbar = document.getElementById('navbar');
+            const scrollIndicator = document.getElementById('scrollIndicator');
+
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 80) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+
+                if (window.scrollY > window.innerHeight * 0.05) {
+                    scrollIndicator.classList.add('hidden');
+                } else {
+                    scrollIndicator.classList.remove('hidden');
+                }
+            });
+
+            // Material morphing
+            const materialName = document.getElementById('materialName');
+            const materialLayers = document.querySelectorAll('.material-layer');
+            const materialDots = document.querySelectorAll('.material-dot');
+            
+            const materials = {
+                marble: 'MARBLE',
+                quartz: 'QUARTZ',
+                granite: 'GRANITE',
+                matte: 'MATTE BLACK'
+            };
+
+            let currentMaterial = 'marble';
+            let autoMaterialInterval;
+
+            function switchMaterial(material) {
+                currentMaterial = material;
+                materialName.textContent = materials[material];
+                
+                materialLayers.forEach(layer => {
+                    layer.classList.remove('active');
+                    if (layer.dataset.material === material) {
+                        layer.classList.add('active');
+                    }
+                });
+                
+                materialDots.forEach(dot => {
+                    dot.classList.remove('active');
+                    if (dot.dataset.material === material) {
+                        dot.classList.add('active');
+                    }
+                });
+            }
+
+            function startAutoMaterial() {
+                const materialKeys = Object.keys(materials);
+                let index = 0;
+                
+                autoMaterialInterval = setInterval(() => {
+                    index = (index + 1) % materialKeys.length;
+                    switchMaterial(materialKeys[index]);
+                }, 3000);
+            }
+
+            materialDots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    clearInterval(autoMaterialInterval);
+                    switchMaterial(dot.dataset.material);
+                    setTimeout(startAutoMaterial, 5000);
+                });
+            });
+
+            startAutoMaterial();
+
+            // Timeline reveal animation
+            const observerOptions = {
+                threshold: 0.3,
+                rootMargin: '0px 0px -100px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.reveal, .timeline-step').forEach(el => {
+                observer.observe(el);
+            });
+
+            // CTA section spotlight effect
+            const ctaSection = document.getElementById('contact');
+            const ctaOverlay = document.getElementById('ctaOverlay');
+            const spotlight = document.getElementById('spotlight');
+
+            const ctaObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        ctaOverlay.classList.add('active');
+                        spotlight.classList.add('active');
+                    } else {
+                        ctaOverlay.classList.remove('active');
+                        spotlight.classList.remove('active');
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            ctaObserver.observe(ctaSection);
+
+            // Smooth scroll for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
